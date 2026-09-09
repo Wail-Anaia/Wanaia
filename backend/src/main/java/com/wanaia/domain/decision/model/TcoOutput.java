@@ -8,6 +8,7 @@ public record TcoOutput(
     Long productId,
     String algorithmVersion,
     String currencyCode,
+    TcoModelAssumptions assumptions,
     Map<Integer, TcoHorizonBreakdown> horizons, // Key: 1, 3, 5 years
     List<ScoreExplanationItem> explanations,
     String rawSnapshotJson,

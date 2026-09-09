@@ -34,22 +34,15 @@ public class TcoCalculatorV1 {
             ? input.fuelConsumptionMetric()
             : 6.0;
 
+        TcoModelAssumptions assumptions = TcoModelAssumptions.v1();
         List<ScoreExplanationItem> explanations = new ArrayList<>();
         Map<Integer, TcoOutput.TcoHorizonBreakdown> horizons = new LinkedHashMap<>();
 
         int[] horizonYearsArray = {1, 3, 5};
 
         for (int years : horizonYearsArray) {
-            // 1. Depreciation (Residual Value Curves: 1yr = 82%, 3yr = 65%, 5yr = 50%)
-            BigDecimal retentionPct;
-            if (years == 1) {
-                retentionPct = BigDecimal.valueOf(0.82);
-            } else if (years == 3) {
-                retentionPct = BigDecimal.valueOf(0.65);
-            } else {
-                retentionPct = BigDecimal.valueOf(0.50);
-            }
-
+            // 1. Depreciation (Residual Value Curves from versioned assumptions)
+            BigDecimal retentionPct = assumptions.residualValueRetentionByYear().getOrDefault(years, BigDecimal.valueOf(0.50));
             BigDecimal residualValue = price.multiply(retentionPct).setScale(2, RoundingMode.HALF_UP);
             BigDecimal depreciation = price.subtract(residualValue).setScale(2, RoundingMode.HALF_UP);
 
@@ -71,9 +64,9 @@ public class TcoCalculatorV1 {
             BigDecimal energyCost = energyUnitsConsumed.multiply(unitPrice).setScale(2, RoundingMode.HALF_UP);
 
             // 3. Maintenance Cost (Annual routine servicing + wear & tear)
-            BigDecimal annualRoutineMaintenance = price.multiply(BigDecimal.valueOf(0.012)); // 1.2% of MSRP
+            BigDecimal annualRoutineMaintenance = price.multiply(assumptions.annualRoutineMaintenanceRatePct());
             if ("BEV".equalsIgnoreCase(input.propulsionType())) {
-                annualRoutineMaintenance = annualRoutineMaintenance.multiply(BigDecimal.valueOf(0.60)); // EV 40% lower maintenance
+                annualRoutineMaintenance = annualRoutineMaintenance.multiply(assumptions.evMaintenanceDiscountFactor());
             }
             BigDecimal maintenanceCost = annualRoutineMaintenance
                 .multiply(BigDecimal.valueOf(years))
@@ -93,12 +86,12 @@ public class TcoCalculatorV1 {
                 .multiply(BigDecimal.valueOf(years))
                 .setScale(2, RoundingMode.HALF_UP);
 
-            // 6. Financing Opportunity Cost (assuming 70% financed @ market interest rate)
-            BigDecimal financedPortion = price.multiply(BigDecimal.valueOf(0.70));
+            // 6. Financing Opportunity Cost (assuming financed portion @ market interest rate)
+            BigDecimal financedPortion = price.multiply(assumptions.financedPortionPct());
             BigDecimal financingCost = financedPortion
                 .multiply(market.defaultFinancingInterestRatePct())
                 .multiply(BigDecimal.valueOf(years))
-                .multiply(BigDecimal.valueOf(0.55)) // Amortizing balance factor
+                .multiply(assumptions.financingAmortizationFactor())
                 .setScale(2, RoundingMode.HALF_UP);
 
             // Total TCO
@@ -148,6 +141,7 @@ public class TcoCalculatorV1 {
             input.productId(),
             AlgorithmVersion.TCO_V1,
             market.currencyCode(),
+            assumptions,
             horizons,
             explanations,
             rawJson,

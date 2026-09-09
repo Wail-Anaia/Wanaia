@@ -71,11 +71,13 @@ public class SecurityConfig {
                 // Public Authentication Endpoints
                 .requestMatchers("/api/v1/auth/**").permitAll()
 
-                // Public Read-Only Mobility Catalog & Decision Intelligence Endpoints
+                // Public Read-Only Mobility Catalog, Search & Comparison Endpoints
                 .requestMatchers(HttpMethod.GET, "/api/v1/mobility/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/v1/markets/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/v1/provenance/**").permitAll()
                 .requestMatchers("/api/v1/decisions/**").permitAll()
+                .requestMatchers("/api/v1/search/**").permitAll()
+                .requestMatchers("/api/v1/compare/**").permitAll()
 
                 // Secured / Admin Endpoints
                 .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")

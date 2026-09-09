@@ -1,8 +1,11 @@
 package com.wanaia.domain.search.port.inbound;
 
+import com.wanaia.domain.search.dto.*;
+
 import java.util.List;
-import java.util.Map;
 
 public interface SearchExecutionPort {
-    List<String> getSuggestions(String query, int limit);
+    SearchResultPage search(SearchCriteria criteria);
+    List<AutocompleteSuggestion> autocomplete(String query, String marketCode, int limit);
+    SearchFacetDistribution getFacets(SearchCriteria criteria);
 }
