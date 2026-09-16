@@ -1,0 +1,44 @@
+package com.wanaia.domain.marketplace.dto;
+
+import com.wanaia.domain.mobility.dto.MobilityProductDetailDto;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.List;
+import java.util.UUID;
+
+public record MarketplaceListingDetailDto(
+    Long id,
+    UUID uuid,
+    String title,
+    String slug,
+    String status,
+    String condition,
+    BigDecimal askingPrice,
+    String currencyCode,
+    Integer mileageKm,
+    Integer registrationYear,
+    Integer registrationMonth,
+    String exteriorColor,
+    String interiorColor,
+    String vinMasked,
+    String city,
+    String region,
+    String countryCode,
+    String description,
+    boolean isCertified,
+    BigDecimal listingQualityScore,
+    BigDecimal dealScore,
+    String dealRating,
+    Instant publishedAt,
+    Instant expiresAt,
+    Instant lastVerifiedAt,
+    Instant createdAt,
+    MobilityProductDetailDto canonicalProduct,
+    PublicSellerDto seller,
+    DealerDto dealer,
+    List<ListingPhotoDto> photos,
+    List<ListingPriceHistoryDto> priceHistory,
+    List<ListingProvenanceDto> provenanceRecords,
+    ListingQualityBreakdownDto qualityBreakdown,
+    MarketValuationReportDto valuationReport
+) {}

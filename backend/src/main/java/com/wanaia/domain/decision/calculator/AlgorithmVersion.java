@@ -10,6 +10,10 @@ public final class AlgorithmVersion {
     public static final String RECOMMENDATION_V2 = "RECOMMENDATION_V2";
     public static final String SEARCH_RANKING_V1 = "SEARCH_RANKING_V1";
     public static final String COMPARISON_V1 = "COMPARISON_V1";
+    public static final String VALUATION_V1 = "VALUATION_V1";
+    public static final String DEAL_SCORE_V2 = "DEAL_SCORE_V2";
+    public static final String LISTING_QUALITY_V1 = "LISTING_QUALITY_V1";
+    public static final String MARKETPLACE_RANKING_V1 = "MARKETPLACE_RANKING_V1";
 
     private AlgorithmVersion() {}
 }

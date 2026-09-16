@@ -102,16 +102,21 @@
 | `GET` | `/api/v1/search/suggestions` | Typeahead autocomplete for brands, models, queries | Public |
 | `GET` | `/api/v1/search/facets` | Dynamic facet counts based on current filters | Public |
 
-### 3.6 Marketplace Listings (`/api/v1/listings`)
+### 3.6 Marketplace & Listing Intelligence (`/api/v1/marketplace`)
 | Method | Path | Description | Access |
 |---|---|---|---|
-| `GET` | `/api/v1/listings` | Paginated listing feed with sorting & filters | Public |
-| `GET` | `/api/v1/listings/{id}` | Full listing detail with trust badges & Deal Score | Public |
-| `POST` | `/api/v1/listings` | Create a new vehicle listing | User / Dealer |
-| `PUT` | `/api/v1/listings/{id}` | Update listing details | Owner / Admin |
-| `DELETE`| `/api/v1/listings/{id}` | Soft delete listing | Owner / Admin |
-| `POST` | `/api/v1/listings/{id}/favorite` | Add listing to user favorites | User |
-| `DELETE`| `/api/v1/listings/{id}/favorite` | Remove listing from favorites | User |
+| `GET` | `/api/v1/marketplace/search` | Search published listings with dynamic filters, sorting (`MARKETPLACE_RANKING_V1`), and pagination | Public |
+| `GET` | `/api/v1/marketplace/search/facets` | Dynamic facet distributions (categories, brands, conditions, seller types, cities, price ranges) | Public |
+| `GET` | `/api/v1/marketplace/listings/{id}` | Complete listing detail by ID (canonical specs, photo gallery, price history, provenance, valuation report) | Public |
+| `GET` | `/api/v1/marketplace/listings/slug/{slug}` | Complete listing detail by slug | Public |
+| `POST` | `/api/v1/marketplace/valuation` | On-demand fair market valuation (`VALUATION_V1`), depreciation curves, mileage adjustment, and Deal Score (`DEAL_SCORE_V2`) | Public |
+| `POST` | `/api/v1/marketplace/listings` | Create a new vehicle listing in `DRAFT` status | Authenticated Seller |
+| `PUT` | `/api/v1/marketplace/listings/{id}` | Update listing details and specifications | Seller / Admin |
+| `PATCH` | `/api/v1/marketplace/listings/{id}/price` | Update asking price with immutable price history recording | Seller / Admin |
+| `PATCH` | `/api/v1/marketplace/listings/{id}/status` | Transition listing lifecycle (`PUBLISHED`, `PAUSED`, `SOLD`, etc.) | Seller / Admin |
+| `DELETE`| `/api/v1/marketplace/listings/{id}` | Soft delete listing | Seller / Admin |
+| `GET` | `/api/v1/marketplace/listings/my` | Retrieve authenticated user's listing inventory | Authenticated Seller |
+| `GET` | `/api/v1/marketplace/listings/dealer/{dealerId}` | Retrieve all listings published by a specific verified dealer | Public |
 
 ### 3.7 WANAIA AI Advisor (`/api/v1/ai`)
 | Method | Path | Description | Access |

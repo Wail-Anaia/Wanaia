@@ -79,6 +79,13 @@ public class SecurityConfig {
                 .requestMatchers("/api/v1/search/**").permitAll()
                 .requestMatchers("/api/v1/compare/**").permitAll()
 
+                // Public Marketplace Search, Valuation & Listing Read Endpoints
+                .requestMatchers("/api/v1/marketplace/search/**").permitAll()
+                .requestMatchers("/api/v1/marketplace/valuation/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/v1/marketplace/listings/{id}").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/v1/marketplace/listings/slug/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/v1/marketplace/listings/dealer/**").permitAll()
+
                 // Secured / Admin Endpoints
                 .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
 
