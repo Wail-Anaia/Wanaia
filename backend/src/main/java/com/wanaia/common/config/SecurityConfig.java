@@ -5,6 +5,7 @@ import com.wanaia.domain.user.security.JwtAuthenticationFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -17,6 +18,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -62,6 +64,9 @@ public class SecurityConfig {
             .csrf(AbstractHttpConfigurer::disable)
             .cors(cors -> cors.configurationSource(corsConfigurationSource()))
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .exceptionHandling(ex -> ex
+                .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))
+            )
             .authenticationProvider(authenticationProvider())
             .authorizeHttpRequests(auth -> auth
                 // Actuator & Documentation
@@ -85,6 +90,12 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/v1/marketplace/listings/{id}").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/v1/marketplace/listings/slug/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/v1/marketplace/listings/dealer/**").permitAll()
+
+                // Public Vehicle Passport & Review Endpoints
+                .requestMatchers(HttpMethod.GET, "/api/v1/passports/{publicId}").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/v1/passports/{publicId}/history").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/v1/passports/{publicId}/trust").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/v1/reviews/product/**").permitAll()
 
                 // Secured / Admin Endpoints
                 .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")

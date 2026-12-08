@@ -14,6 +14,9 @@ public final class AlgorithmVersion {
     public static final String DEAL_SCORE_V2 = "DEAL_SCORE_V2";
     public static final String LISTING_QUALITY_V1 = "LISTING_QUALITY_V1";
     public static final String MARKETPLACE_RANKING_V1 = "MARKETPLACE_RANKING_V1";
+    public static final String PASSPORT_TRUST_V1 = "PASSPORT_TRUST_V1";
+    public static final String TCO_ACTUAL_V1 = "TCO_ACTUAL_V1";
+    public static final String OWNER_INSIGHTS_V1 = "OWNER_INSIGHTS_V1";
 
     private AlgorithmVersion() {}
 }

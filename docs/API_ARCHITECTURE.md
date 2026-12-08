@@ -90,9 +90,8 @@
 ### 3.4 Mobility Profile (`/api/v1/profiles`)
 | Method | Path | Description | Access |
 |---|---|---|---|
-| `GET` | `/api/v1/profiles/me` | Fetch authenticated user's Mobility Profile | User |
-| `PUT` | `/api/v1/profiles/me` | Create or update full Mobility Profile | User |
-| `PATCH` | `/api/v1/profiles/me/priorities` | Update specific scoring weight preferences | User |
+| `GET` | `/api/v1/profiles/me` | Fetch authenticated user's Mobility Profile (`404` if not yet created) | Authenticated User (`401` if anonymous) |
+| `PUT` | `/api/v1/profiles/me` | Create or update authenticated user's Mobility Profile | Authenticated User (`401` if anonymous) |
 
 ### 3.5 Search & Discovery (`/api/v1/search`)
 | Method | Path | Description | Access |
@@ -118,20 +117,42 @@
 | `GET` | `/api/v1/marketplace/listings/my` | Retrieve authenticated user's listing inventory | Authenticated Seller |
 | `GET` | `/api/v1/marketplace/listings/dealer/{dealerId}` | Retrieve all listings published by a specific verified dealer | Public |
 
-### 3.7 WANAIA AI Advisor (`/api/v1/ai`)
+### 3.8 Vehicle Passport & Digital Ledger (`/api/v1/passports`)
+| Method | Path | Description | Access |
+|---|---|---|---|
+| `GET` | `/api/v1/passports/{publicId}` | Public passport summary (masked VIN, trust tier, verified event count) | Public |
+| `GET` | `/api/v1/passports/{publicId}/history` | Privacy-enforced event/document history (`PUBLIC_ONLY` by default; scoped `CONSENT_REQUIRED` via `X-Consent-Token` header / `consentToken` param; `OWNER_FULL` for active owner; `SYSTEM_ONLY` never exposed; invalid token -> `403`) | Public / Consent Token / Active Owner |
+| `GET` | `/api/v1/passports/{publicId}/trust` | Deterministic `PASSPORT_TRUST_V1` report (coverage, continuity, verification ratio) | Public |
+| `POST` | `/api/v1/passports/{publicId}/events` | Append new lifecycle event (active owners limited to `OWNER_DECLARED` -> `UNVERIFIED`; dealers to `DEALER_SERVICE`; admins authoritative) | Active Owner / Dealer / Admin (`401`/`403`) |
+| `POST` | `/api/v1/passports/{publicId}/consent` | Grant time-bound, scoped access consent token for private history | Active Vehicle Owner (`401`/`403`) |
+| `DELETE`| `/api/v1/passports/{publicId}/consent/{consentToken}` | Revoke active consent token | Consent Grantor (`401`/`403`) |
+
+### 3.9 My Garage & Lifecycle Tracking (`/api/v1/garage`)
+| Method | Path | Description | Access |
+|---|---|---|---|
+| `GET` | `/api/v1/garage/vehicles` | List authenticated user's vehicles in garage | Authenticated User (`401` if anonymous) |
+| `POST` | `/api/v1/garage/vehicles` | Add vehicle to garage (with optional catalog & passport linkage) | Authenticated User (`401` if anonymous) |
+| `GET` | `/api/v1/garage/vehicles/{id}` | Get vehicle details | Vehicle Owner (`403` for other users) |
+| `PUT` | `/api/v1/garage/vehicles/{id}` | Update vehicle info (mileage, nickname, status) | Vehicle Owner (`403` for other users) |
+| `DELETE`| `/api/v1/garage/vehicles/{id}` | Remove vehicle from garage | Vehicle Owner (`403` for other users) |
+| `GET` | `/api/v1/garage/vehicles/{id}/expenses` | List vehicle expense items (`FUEL`, `CHARGING`, `MAINTENANCE`, `INSURANCE`, `TAX`, etc.) | Vehicle Owner (`403` for other users) |
+| `POST` | `/api/v1/garage/vehicles/{id}/expenses` | Log new expense item | Vehicle Owner (`403` for other users) |
+| `GET` | `/api/v1/garage/vehicles/{id}/tco-analysis` | Deterministic `TCO_ACTUAL_V1` analysis comparing actual expenses against `DecisionEnginePort` (`TCO_V1`) | Vehicle Owner (`403` for other users) |
+
+### 3.10 Community & Verified Owner Reviews (`/api/v1/reviews`)
+| Method | Path | Description | Access |
+|---|---|---|---|
+| `GET` | `/api/v1/reviews/product/{productId}` | List published product reviews with verification status badges | Public |
+| `GET` | `/api/v1/reviews/product/{productId}/insights` | Deterministic `OWNER_INSIGHTS_V1` Bayesian consensus report | Public |
+| `POST` | `/api/v1/reviews` | Submit product review (verified against `GaragePort`) | Authenticated User (`401` if anonymous) |
+| `DELETE`| `/api/v1/reviews/{id}` | Soft-remove review (`REMOVED`) | Review Author or Admin (`401`/`403`) |
+
+### 3.11 WANAIA AI Advisor (`/api/v1/ai`)
 | Method | Path | Description | Access |
 |---|---|---|---|
 | `POST` | `/api/v1/ai/chat` | Send message to AI Advisor with profile grounding | Public / User |
 | `GET` | `/api/v1/ai/sessions/{sessionId}` | Retrieve conversational history | Public / User |
 | `POST` | `/api/v1/ai/explain-comparison` | Generate structured comparison narrative | Public |
-
-### 3.8 My Garage (`/api/v1/garage`)
-| Method | Path | Description | Access |
-|---|---|---|---|
-| `GET` | `/api/v1/garage/vehicles` | List user's owned vehicles in garage | User |
-| `POST` | `/api/v1/garage/vehicles` | Add owned vehicle to garage | User |
-| `GET` | `/api/v1/garage/vehicles/{id}/expenses` | Expense log (maintenance, fuel, insurance) | User |
-| `POST` | `/api/v1/garage/vehicles/{id}/expenses` | Log new expense item | User |
 
 ---
 

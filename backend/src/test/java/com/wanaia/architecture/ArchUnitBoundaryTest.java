@@ -80,4 +80,36 @@ public class ArchUnitBoundaryTest {
 
         rule.check(classes);
     }
+
+    @Test
+    @DisplayName("Phase 4 domains must communicate across bounded contexts via ports, never foreign repositories")
+    void phase4DomainsMustNotAccessForeignRepositories() {
+        ArchRule reviewRule = noClasses()
+            .that().resideInAPackage("..domain.review..")
+            .should().dependOnClassesThat().resideInAnyPackage(
+                "..domain.garage.repository..",
+                "..domain.passport.repository..",
+                "..domain.decision.repository..",
+                "..domain.mobility.repository.."
+            );
+        reviewRule.check(classes);
+
+        ArchRule passportRule = noClasses()
+            .that().resideInAPackage("..domain.passport..")
+            .should().dependOnClassesThat().resideInAnyPackage(
+                "..domain.garage.repository..",
+                "..domain.review.repository..",
+                "..domain.decision.repository.."
+            );
+        passportRule.check(classes);
+
+        ArchRule garageRule = noClasses()
+            .that().resideInAPackage("..domain.garage..")
+            .should().dependOnClassesThat().resideInAnyPackage(
+                "..domain.passport.repository..",
+                "..domain.review.repository..",
+                "..domain.decision.repository.."
+            );
+        garageRule.check(classes);
+    }
 }
